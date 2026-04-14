@@ -1,0 +1,2283 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronRight, ChevronLeft, Star, Trophy, Clock, CheckCircle, BookOpen, Flame, Landmark, MessageCircle, Users, Maximize, Minimize } from 'lucide-react';
+ 
+const InteractiveLessonApp = () => {
+  const [currentStage, setCurrentStage] = useState(0);
+  const [score, setScore] = useState(0);
+  const [stageCompleted, setStageCompleted] = useState({});
+  const [gameState, setGameState] = useState({});
+  const [isFullscreen, setIsFullscreen] = useState(false);
+ 
+  // Fonction plein écran
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        setIsFullscreen(true);
+      }).catch((err) => {
+        console.log('Erreur plein écran:', err);
+      });
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().then(() => {
+          setIsFullscreen(false);
+        });
+      }
+    }
+  };
+ 
+  // Détecter changement plein écran
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+ 
+  // المراحل التعليمية
+  const stages = [
+    { id: 'intro', title: 'مقدمة الحصة', icon: BookOpen, color: '#2563eb' },
+    { id: 'warmup', title: 'التمهيد: مَتَى نُفَسِّرُ؟', icon: MessageCircle, color: '#059669' },
+    { id: 'exploration', title: 'الوَضْعِيَّةُ الاسْتِكْشَافِيَّةُ', icon: Flame, color: '#dc2626' },
+    { id: 'training1', title: 'التَّدْرِيبُ الأَوَّلُ: كَيْفَ؟', icon: Flame, color: '#ea580c' },
+    { id: 'game1', title: 'لُعْبَةُ خَبِيرِ الإِطْفَاءِ', icon: Trophy, color: '#f59e0b' },
+    { id: 'training2', title: 'التَّدْرِيبُ الثَّانِي: مَاذَا تَعْرِفُ؟', icon: Landmark, color: '#7c3aed' },
+    { id: 'game2', title: 'لُعْبَةُ المُرْشِدِ السِّيَاحِيِّ', icon: Trophy, color: '#8b5cf6' },
+    { id: 'training3', title: 'التَّدْرِيبُ الثَّالِثُ: لِمَاذَا؟', icon: MessageCircle, color: '#0891b2' },
+    { id: 'game3', title: 'لُعْبَةُ مُحَقِّقِ العَائِلَةِ', icon: Trophy, color: '#06b6d4' },
+    { id: 'training4', title: 'التَّدْرِيبُ الرَّابِعُ: الأَسْبَابُ وَالنَّتَائِجُ', icon: Users, color: '#db2777' },
+    { id: 'game4', title: 'لُعْبَةُ مُعَلِّقِ المُبَارَاةِ', icon: Trophy, color: '#ec4899' },
+    { id: 'integration', title: 'الإِدْمَاجُ النِّهَائِيُّ', icon: Star, color: '#10b981' },
+    { id: 'model', title: 'النَّمُوذَجُ', icon: CheckCircle, color: '#2563eb' },
+  ];
+ 
+  const nextStage = () => {
+    if (currentStage < stages.length - 1) {
+      setStageCompleted(prev => ({ ...prev, [stages[currentStage].id]: true }));
+      setCurrentStage(prev => prev + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+ 
+  const prevStage = () => {
+    if (currentStage > 0) {
+      setCurrentStage(prev => prev - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+ 
+  const addScore = (points) => {
+    setScore(prev => prev + points);
+  };
+ 
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #fef3c7 0%, #fcd34d 50%, #f59e0b 100%)',
+      fontFamily: "'Tajawal', 'Cairo', sans-serif",
+      direction: 'rtl',
+    }}>
+      {/* Header */}
+      <header style={{
+        background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
+        padding: '1.5rem',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+        position: 'sticky',
+        top: 0,
+        zIndex: 1000,
+      }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <h1 style={{ margin: 0, color: 'white', fontSize: '3rem', fontWeight: 'bold', textShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}>
+              النَّصُّ السَّرْدِيُّ المُتَخَلِّلُ بِمَقْطَعٍ تَفْسِيرِيٍّ
+            </h1>
+            <p style={{ margin: '0.3rem 0 0 0', color: '#dbeafe', fontSize: '1.5rem', fontWeight: 'bold' }}>
+              حِصَّةٌ تَفَاعُلِيَّةٌ لِلْمَرْحَلَةِ الابْتِدَائِيَّةِ
+            </p>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+            <button
+              onClick={toggleFullscreen}
+              style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: '2px solid rgba(255,255,255,0.5)',
+                borderRadius: '0.75rem',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.3s ease',
+                backdropFilter: 'blur(10px)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.3)';
+                e.currentTarget.style.transform = 'scale(1.1)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
+                e.currentTarget.style.transform = 'scale(1)';
+              }}
+              title={isFullscreen ? 'الخُرُوجُ مِنَ الشَّاشَةِ الكَامِلَةِ' : 'شَاشَةٌ كَامِلَةٌ'}
+            >
+              {isFullscreen ? (
+                <Minimize size={32} color="white" />
+              ) : (
+                <Maximize size={32} color="white" />
+              )}
+            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.2)', padding: '0.75rem 1.5rem', borderRadius: '1rem', backdropFilter: 'blur(10px)' }}>
+              <Star size={36} color="#fbbf24" fill="#fbbf24" />
+              <span style={{ color: 'white', fontSize: '2rem', fontWeight: 'bold' }}>{score}</span>
+            </div>
+            <div style={{ color: 'white', fontSize: '1.5rem', fontWeight: 'bold' }}>
+              المَرْحَلَةُ {currentStage + 1} / {stages.length}
+            </div>
+          </div>
+        </div>
+      </header>
+ 
+      {/* Progress Bar */}
+      <div style={{ background: 'white', padding: '0.5rem 1.5rem' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <div style={{
+            width: '100%',
+            height: '8px',
+            background: '#e5e7eb',
+            borderRadius: '1rem',
+            overflow: 'hidden',
+          }}>
+            <div style={{
+              width: `${((currentStage + 1) / stages.length) * 100}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, #10b981, #059669)',
+              transition: 'width 0.5s ease',
+              borderRadius: '1rem',
+            }} />
+          </div>
+        </div>
+      </div>
+ 
+      {/* Main Content */}
+      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
+        <StageContent
+          stage={stages[currentStage]}
+          onComplete={nextStage}
+          addScore={addScore}
+          gameState={gameState}
+          setGameState={setGameState}
+        />
+      </main>
+ 
+      {/* Navigation */}
+      <div style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        background: 'white',
+        boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
+        padding: '1rem',
+        zIndex: 1000,
+      }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+          <button
+            onClick={prevStage}
+            disabled={currentStage === 0}
+            style={{
+              padding: '0.75rem 1.5rem',
+              background: currentStage === 0 ? '#e5e7eb' : 'linear-gradient(135deg, #6366f1, #4f46e5)',
+              color: currentStage === 0 ? '#9ca3af' : 'white',
+              border: 'none',
+              borderRadius: '0.75rem',
+              cursor: currentStage === 0 ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              fontSize: '1.5rem',
+              fontWeight: 'bold',
+              transition: 'all 0.3s ease',
+            }}
+          >
+            <ChevronLeft size={28} />
+            السَّابِقُ
+          </button>
+          <button
+            onClick={nextStage}
+            disabled={currentStage === stages.length - 1}
+            style={{
+              padding: '0.75rem 1.5rem',
+              background: currentStage === stages.length - 1 ? '#e5e7eb' : 'linear-gradient(135deg, #10b981, #059669)',
+              color: currentStage === stages.length - 1 ? '#9ca3af' : 'white',
+              border: 'none',
+              borderRadius: '0.75rem',
+              cursor: currentStage === stages.length - 1 ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              fontSize: '1.5rem',
+              fontWeight: 'bold',
+              transition: 'all 0.3s ease',
+            }}
+          >
+            التَّالِي
+            <ChevronRight size={28} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+ 
+// مكون المحتوى حسب المَرْحَلَةُ
+const StageContent = ({ stage, onComplete, addScore, gameState, setGameState }) => {
+  const content = {
+    intro: <IntroStage onComplete={onComplete} />,
+    warmup: <WarmupStage onComplete={onComplete} addScore={addScore} />,
+    exploration: <ExplorationStage onComplete={onComplete} addScore={addScore} />,
+    training1: <Training1Stage onComplete={onComplete} />,
+    game1: <Game1FireExpert onComplete={onComplete} addScore={addScore} gameState={gameState} setGameState={setGameState} />,
+    training2: <Training2Stage onComplete={onComplete} />,
+    game2: <Game2TourGuide onComplete={onComplete} addScore={addScore} gameState={gameState} setGameState={setGameState} />,
+    training3: <Training3Stage onComplete={onComplete} />,
+    game3: <Game3FamilyDetective onComplete={onComplete} addScore={addScore} gameState={gameState} setGameState={setGameState} />,
+    training4: <Training4Stage onComplete={onComplete} />,
+    game4: <Game4Commentator onComplete={onComplete} addScore={addScore} gameState={gameState} setGameState={setGameState} />,
+    integration: <IntegrationStage onComplete={onComplete} addScore={addScore} />,
+    model: <ModelStage onComplete={onComplete} />,
+  };
+ 
+  return (
+    <div style={{
+      animation: 'fadeIn 0.5s ease',
+      marginBottom: '5rem',
+    }}>
+      {content[stage.id]}
+    </div>
+  );
+};
+ 
+// 1. مقدمة الحصة
+const IntroStage = ({ onComplete }) => {
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <BookOpen size={80} color="#2563eb" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '3.5rem', color: '#1e40af', marginBottom: '1rem', fontWeight: 'bold' }}>مَرْحَبًا بِكُمْ فِي حِصَّةِ اليَوْمِ</h2>
+        <p style={{ fontSize: '2rem', color: '#64748b', lineHeight: 1.8, fontWeight: 'bold', fontWeight: 'bold' }}>
+          سَنَتَعَلَّمُ اليَوْمَ كَيْفَ نَكْتُبُ نَصًّا سَرْدِيًّا مُتَخَلِّلًا بِمَقَاطِعَ تَفْسِيرِيَّةٍ
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
+        padding: '2.5rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #3b82f6',
+      }}>
+        <h3 style={{ fontSize: '2.2rem', color: '#1e40af', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'bold' }}>
+          <Star size={36} color="#f59e0b" fill="#f59e0b" />
+          الكِفَاءَةُ المُسْتَهْدَفَةُ
+        </h3>
+        <p style={{ fontSize: '1.8rem', color: '#1e3a8a', lineHeight: 1.8, fontWeight: 'bold', fontWeight: 'bold' }}>
+          يَتَدَرَّبُ المُتَعَلِّمُ عَلَى إِنْتَاجِ سِيَاقِ تَحَوُّلٍ يَتَخَلَّلُهُ مَقَاطِعُ تَفْسِيرِيَّةٌ
+        </p>
+      </div>
+ 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+        gap: '1.5rem',
+        marginBottom: '2rem',
+      }}>
+        {[
+          { title: 'كيف؟', desc: 'نُفَسِّرُ الطَّرِيقَةَ وَالخُطُوَاتِ', icon: '🔥', color: '#ef4444' },
+          { title: 'ماذا تعرف؟', desc: 'نُعَرِّفُ بِالمَعَالِمِ وَالأَشْيَاءِ', icon: '🕌', color: '#8b5cf6' },
+          { title: 'لماذا؟', desc: 'نُبَيِّنُ الأَسْبَابَ وَالدَّوَافِعَ', icon: '❓', color: '#06b6d4' },
+          { title: 'النتائج', desc: 'نُوَضِّحُ مَا يَنْتُجُ عَنِ الأَحْدَاثِ', icon: '⚽', color: '#ec4899' },
+        ].map((item, idx) => (
+          <div key={idx} style={{
+            background: 'white',
+            padding: '1.5rem',
+            borderRadius: '1rem',
+            border: `3px solid ${item.color}`,
+            textAlign: 'center',
+            transition: 'transform 0.3s ease',
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
+          onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+          >
+            <div style={{ fontSize: '4rem', marginBottom: '0.5rem' }}>{item.icon}</div>
+            <h4 style={{ fontSize: '2rem', color: item.color, marginBottom: '0.5rem', fontWeight: 'bold' }}>{item.title}</h4>
+            <p style={{ fontSize: '1.4rem', color: '#64748b', fontWeight: 'bold' }}>{item.desc}</p>
+          </div>
+        ))}
+      </div>
+ 
+      <div style={{
+        background: '#fef3c7',
+        padding: '2rem',
+        borderRadius: '1rem',
+        border: '2px dashed #f59e0b',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.8rem', color: '#92400e', lineHeight: 1.6, fontWeight: 'bold', fontWeight: 'bold' }}>
+          🎯 <strong>التَّعْلِيمَةُ:</strong> سَنَتَعَلَّمُ كَيْفَ نُمَيِّزُ بَيْنَ السَّرْدِ وَالتَّفْسِيرِ، وَكَيْفَ نَدْمُجُهُمَا فِي نَصٍّ وَاحِدٍ مُتَكَامِلٍ
+        </p>
+      </div>
+    </div>
+  );
+};
+ 
+// 2. التمهيد - لعبة "مَتَى نُفَسِّرُ؟"
+const WarmupStage = ({ onComplete, addScore }) => {
+  const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [showResults, setShowResults] = useState(false);
+ 
+  const questions = [
+    { q: 'كَيْفَ نُطْفِئُ حَرِيقًا؟', type: 'تفسيري', icon: '🔥' },
+    { q: 'مَاذَا تَعْرِفُ عَنْ جَامِعِ عُقْبَةَ بْنِ نَافِعٍ؟', type: 'تفسيري', icon: '🕌' },
+    { q: 'لِمَاذَا يَحْدُثُ العُنْفُ فِي المَلَاعِبِ؟', type: 'تفسيري', icon: '⚽' },
+    { q: 'مَا أَسْبَابُ كُورُونَا؟', type: 'تفسيري', icon: '🦠' },
+  ];
+ 
+  const handleAnswer = (index, answer) => {
+    setSelectedAnswers(prev => ({ ...prev, [index]: answer }));
+  };
+ 
+  const checkAnswers = () => {
+    setShowResults(true);
+    const correctCount = Object.values(selectedAnswers).filter(a => a === 'تفسيري').length;
+    addScore(correctCount * 10);
+  };
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <MessageCircle size={80} color="#059669" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '3.5rem', color: '#065f46', marginBottom: '1rem', fontWeight: 'bold' }}>مَتَى نُفَسِّرُ؟</h2>
+        <p style={{ fontSize: '2rem', color: '#64748b', fontWeight: 'bold' }}>
+          تعرّف على الأسئلة التي تحتاج إلى تفسير
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.8rem', color: '#065f46', fontWeight: 'bold' }}>
+          اقرأ كل سؤال وحدد: هل يحتاج إلى <strong>تفسير</strong> أم مجرد <strong>سرد</strong>؟
+        </p>
+      </div>
+ 
+      <div style={{ display: 'grid', gap: '1.5rem', marginBottom: '2rem' }}>
+        {questions.map((item, idx) => (
+          <div key={idx} style={{
+            background: '#f8fafc',
+            padding: '2rem',
+            borderRadius: '1rem',
+            border: selectedAnswers[idx] === 'تفسيري' && showResults ? '3px solid #10b981' : '2px solid #e2e8f0',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+              <div style={{ fontSize: '3.5rem' }}>{item.icon}</div>
+              <p style={{ fontSize: '2rem', color: '#1e293b', fontWeight: 'bold', flex: 1 }}>
+                {item.q}
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              {['تفسيري', 'سردي'].map(type => (
+                <button
+                  key={type}
+                  onClick={() => handleAnswer(idx, type)}
+                  disabled={showResults}
+                  style={{
+                    flex: 1,
+                    padding: '1.2rem',
+                    background: selectedAnswers[idx] === type 
+                      ? (type === 'تفسيري' ? '#10b981' : '#f59e0b')
+                      : 'white',
+                    color: selectedAnswers[idx] === type ? 'white' : '#64748b',
+                    border: `2px solid ${selectedAnswers[idx] === type ? (type === 'تفسيري' ? '#10b981' : '#f59e0b') : '#cbd5e1'}`,
+                    borderRadius: '0.5rem',
+                    cursor: showResults ? 'not-allowed' : 'pointer',
+                    fontSize: '1.6rem',
+                    fontWeight: 'bold',
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+ 
+      {!showResults ? (
+        <button
+          onClick={checkAnswers}
+          disabled={Object.keys(selectedAnswers).length < questions.length}
+          style={{
+            width: '100%',
+            padding: '1.5rem',
+            background: Object.keys(selectedAnswers).length < questions.length 
+              ? '#cbd5e1' 
+              : 'linear-gradient(135deg, #10b981, #059669)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '0.75rem',
+            fontSize: '2rem',
+            fontWeight: 'bold',
+            cursor: Object.keys(selectedAnswers).length < questions.length ? 'not-allowed' : 'pointer',
+          }}
+        >
+          تَحَقَّقْ مِنَ الإِجَابَاتِ
+        </button>
+      ) : (
+        <div style={{
+          background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+          padding: '2rem',
+          borderRadius: '1rem',
+          textAlign: 'center',
+        }}>
+          <CheckCircle size={64} color="#059669" style={{ margin: '0 auto 1rem' }} />
+          <h3 style={{ fontSize: '2.5rem', color: '#065f46', marginBottom: '0.5rem', fontWeight: 'bold' }}>أَحْسَنْتَ!</h3>
+          <p style={{ fontSize: '2rem', color: '#047857', marginBottom: '1.5rem', fontWeight: 'bold' }}>
+            جَمِيعُ هَذِهِ الأَسْئِلَةِ تَحْتَاجُ إِلَى <strong>تفسير</strong>
+          </p>
+          <div style={{
+            background: 'white',
+            padding: '2rem',
+            borderRadius: '0.75rem',
+            marginTop: '1rem',
+          }}>
+            <p style={{ fontSize: '1.8rem', color: '#065f46', fontWeight: 'bold', lineHeight: 1.6 }}>
+              💡 <strong>الاستنتاج:</strong> التَّفْسِيرُ يُسَاعِدُنَا عَلَى فَهْمِ الأَحْدَاثِ دَاخِلَ السَّرْدِ
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+ 
+// 3. الوَضْعِيَّةُ الاسْتِكْشَافِيَّةُ - نص الحريق
+const ExplorationStage = ({ onComplete, addScore }) => {
+  const [readingComplete, setReadingComplete] = useState(false);
+  const [answers, setAnswers] = useState({});
+  const [showAnalysis, setShowAnalysis] = useState(false);
+ 
+  const text = `فِي أَحَدِ الأَيَّامِ وَقَعَ حَادِثُ حَرِيقٍ خَطِيرٍ فِي حَيِّنَا، وَلَاحَظْنَا الدُّخَانَ يَتَصَاعَدُ بِسُرْعَةٍ مِنْ أَحَدِ المَنَازِلِ، مِمَّا أَثَارَ الخَوْفَ بَيْنَ السُّكَّانِ. سَارَعْتُ مَعَ الجِيرَانِ إِلَى الابْتِعَادِ عن مصدر الخطر وَطَلَبِ المُسَاعَدَةِ مِنَ الحِمَايَةِ المَدَنِيَّةِ.
+ 
+يَنْتَشِرُ الحَرِيقُ بِسُرْعَةٍ عِنْدَمَا يَجِدُ مَوَادَّ قَابِلَةً لِلاشْتِعَالِ مِثْلَ الخَشَبِ أَوِ البِلَاسْتِيكِ، لِذَلِكَ يَجِبُ التَّصَرُّفُ بِسُرْعَةٍ عَبْرَ قَطْعِ مَصْدَرِ الغَازِ أَوِ الكَهْرَبَاءِ، وَإِغْلَاقِ مَنَافِذِ انْتِشَارِ النَّارِ وَاسْتِعْمَالِ وَسَائِلِ الإِطْفَاءِ إِنْ وُجِدَتْ.
+ 
+الحَرِيقُ هُوَ احْتِرَاقٌ غَيْرُ مَضْبُوطٍ يَحْدُثُ فَجْأَةً وَيُؤَدِّي إِلَى أَضْرَارٍ كَبِيرَةٍ فِي المُمْتَلَكَاتِ وَقَدْ يُهَدِّدُ حَيَاةَ الفَرْدِ إِذَا لَمْ يَتِمَّ التَّدَخُّلُ فِي الوَقْتِ المُنَاسِبِ.
+ 
+يَحْدُثُ الحَرِيقُ غَالِبًا بِسَبَبِ الإِهْمَالِ مِثْلَ تَرْكِ الأَجْهِزَةِ الكَهْرَبَائِيَّةِ مُشْتَغِلَةً، أَوْ تَسَرُّبِ الغَازِ، أَوِ اللَّعِبِ بِأَدَوَاتٍ خَطِيرَةٍ دَاخِلَ المَنْزِلِ. مِنْ أَسْبَابِ الحَرِيقِ سُوءُ الاسْتِعْمَالِ وَعَدَمُ الانْتِبَاهِ، أَمَّا نَتَائِجُهُ فَهِيَ خَسَائِرُ مَادِيَّةٌ، وَتَلَفٌ فِي المُمْتَلَكَاتِ وَقَدْ تَصِلُ الأَضْرَارُ إِلَى إِصَابَاتٍ خَطِيرَةٍ أَوْ فُقْدَانِ الأَرْوَاحِ.
+ 
+وَفِي النِّهَايَةِ تَعَلَّمْنَا أَنَّ الوِقَايَةَ وَالوَعْيَ هُمَا أَفْضَلُ وَسِيلَةٍ لِتَجَنُّبِ الكَوَارِثِ وَحِمَايَةِ النَّفْسِ وَالآخَرِينَ.`;
+ 
+  const questions = [
+    { q: 'أين نجد "كيف"؟', answer: 'الفقرة الثانية - تفسير كيفية انتشار الحريق وطرق إطفائه' },
+    { q: 'أين نجد "ماذا أعرف"؟', answer: 'الفقرة الثالثة - تعريف الحريق' },
+    { q: 'أين نجد "لماذا"؟', answer: 'الفقرة الرابعة - أسباب حدوث الحريق' },
+    { q: 'أين نجد "الأسباب والنتائج"؟', answer: 'الفقرة الرابعة - الإهمال هو السبب، والخسائر هي النتيجة' },
+  ];
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Flame size={80} color="#dc2626" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '3.5rem', color: '#991b1b', marginBottom: '1rem', fontWeight: 'bold' }}>الوَضْعِيَّةُ الاسْتِكْشَافِيَّةُ</h2>
+        <p style={{ fontSize: '2rem', color: '#64748b', fontWeight: 'bold' }}>
+          نَصٌّ عَنْ حَادِثِ الحَرِيقِ - نموذج يجمع بين السرد والتفسير
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
+        padding: '2.5rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #dc2626',
+      }}>
+        <h3 style={{ fontSize: '2.2rem', color: '#991b1b', marginBottom: '1rem', fontWeight: 'bold' }}>📖 اِقْرَأِ النَّصَّ بِتَمَعُّنٍ:</h3>
+        <div style={{
+          background: 'white',
+          padding: '2.5rem',
+          borderRadius: '0.75rem',
+          fontSize: '1.8rem',
+          lineHeight: 2.2,
+          color: '#1e293b',
+          whiteSpace: 'pre-wrap',
+          fontWeight: 'bold',
+        }}>
+          {text}
+        </div>
+        <button
+          onClick={() => setReadingComplete(true)}
+          style={{
+            marginTop: '1rem',
+            padding: '1.2rem 2rem',
+            background: readingComplete ? '#10b981' : 'linear-gradient(135deg, #dc2626, #991b1b)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '0.5rem',
+            fontSize: '1.6rem',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+        >
+          {readingComplete ? <CheckCircle size={32} /> : null}
+          {readingComplete ? 'تَمَّتِ القِرَاءَةُ ✓' : 'أَكْمَلْتُ القِرَاءَةَ'}
+        </button>
+      </div>
+ 
+      {readingComplete && (
+        <>
+          <div style={{
+            background: '#f1f5f9',
+            padding: '2.5rem',
+            borderRadius: '1rem',
+            marginBottom: '2rem',
+          }}>
+            <h3 style={{ fontSize: '2.2rem', color: '#0f172a', marginBottom: '1.5rem', fontWeight: 'bold' }}>
+              🔍 دَعْنَا نُحَلِّلُ النَّصَّ مَعًا:
+            </h3>
+            {questions.map((item, idx) => (
+              <div key={idx} style={{
+                background: 'white',
+                padding: '2rem',
+                borderRadius: '0.75rem',
+                marginBottom: '1rem',
+                border: '2px solid #cbd5e1',
+              }}>
+                <p style={{ fontSize: '1.8rem', color: '#1e40af', fontWeight: 'bold', marginBottom: '1rem' }}>
+                  {item.q}
+                </p>
+                {showAnalysis && (
+                  <div style={{
+                    background: '#dbeafe',
+                    padding: '1.5rem',
+                    borderRadius: '0.5rem',
+                    marginTop: '0.5rem',
+                  }}>
+                    <p style={{ fontSize: '1.6rem', color: '#1e3a8a', fontWeight: 'bold' }}>
+                      ✅ {item.answer}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ))}
+            {!showAnalysis && (
+              <button
+                onClick={() => {
+                  setShowAnalysis(true);
+                  addScore(20);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '1.5rem',
+                  background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '0.75rem',
+                  fontSize: '1.8rem',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                }}
+              >
+                عَرْضُ التَّحْلِيلِ
+              </button>
+            )}
+          </div>
+ 
+          {showAnalysis && (
+            <div style={{
+              background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+              padding: '2.5rem',
+              borderRadius: '1rem',
+              textAlign: 'center',
+            }}>
+              <h3 style={{ fontSize: '2.5rem', color: '#065f46', marginBottom: '1rem', fontWeight: 'bold' }}>
+                💡 الاسْتِنْتَاجُ المُهِمُّ
+              </h3>
+              <p style={{ fontSize: '1.8rem', color: '#047857', lineHeight: 1.8, fontWeight: 'bold', fontWeight: 'bold' }}>
+                النَّصُّ التَّفْسِيرِيُّ يَشْرَحُ الظَّوَاهِرَ وَيُعَلِّلُهَا وَيُبَيِّنُ أَسْبَابَهَا وَنَتَائِجَهَا
+              </p>
+              <div style={{
+                background: 'white',
+                padding: '2rem',
+                borderRadius: '0.75rem',
+                marginTop: '1.5rem',
+              }}>
+                <p style={{ fontSize: '1.6rem', color: '#065f46', lineHeight: 1.6, fontWeight: 'bold', fontWeight: 'bold' }}>
+                  لاحظنا كيف تقسم النّصّ إلى:<br/>
+                  • <strong>جزء سردي:</strong> الحادث والأحداث<br/>
+                  • <strong>جزء تفسيري:</strong> كيف / لماذا / ماذا أعرف / النّتائج / الأسباب<br/>
+                  • <strong>مغزى النّصّ:</strong> الوقاية والوعي
+                </p>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+ 
+// 4. التدريب الأول - كيف؟
+const Training1Stage = ({ onComplete }) => {
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Flame size={80} color="#ea580c" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '3.5rem', color: '#9a3412', marginBottom: '1rem', fontWeight: 'bold' }}>التَّدْرِيبُ الأَوَّلُ: كَيْفَ؟</h2>
+        <p style={{ fontSize: '2rem', color: '#64748b', fontWeight: 'bold' }}>
+          تعلّم كيف تُدرج مقطعًا تفسيريًا في نص سردي
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)',
+        padding: '2.5rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #ea580c',
+      }}>
+        <h3 style={{ fontSize: '2.2rem', color: '#9a3412', marginBottom: '1rem', fontWeight: 'bold' }}>📝 نصّ الموضوع:</h3>
+        <p style={{ fontSize: '1.8rem', color: '#7c2d12', lineHeight: 1.8, fontWeight: 'bold', fontWeight: 'bold' }}>
+          اندلع حريق بالمنزل فخفت أن يمتدّ فأسرعت بإغلاق النّوافذ والأبواب لكن أخاك أشار عليك بفتحها. 
+          أكتب نصّا سرديّا تقصّ فيه الحادثة مدرجا فيه مقطعا تفسيريا تفسّر من خلاله <strong>كيفيّة مقاومة الحريق</strong>.
+        </p>
+      </div>
+ 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '1.5rem',
+        marginBottom: '2rem',
+      }}>
+        <div style={{
+          background: '#f0fdf4',
+          padding: '2rem',
+          borderRadius: '1rem',
+          border: '2px solid #10b981',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#065f46', marginBottom: '1rem', fontWeight: 'bold' }}>🌟 وضع البداية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 1.6, fontWeight: 'bold', fontWeight: 'bold' }}>
+            في مساء يوم هادئ، كنت في المنزل أراجع دروسي عندما شممت رائحة دخان قويّة.
+          </p>
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '2rem',
+          borderRadius: '1rem',
+          border: '2px solid #f59e0b',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#92400e', marginBottom: '1rem', fontWeight: 'bold' }}>💡 التفسير (كيف؟)</h4>
+          <ul style={{ fontSize: '1.5rem', color: '#78350f', lineHeight: 1.8, fontWeight: 'bold', paddingRight: '1.5rem', fontWeight: 'bold' }}>
+            <li>قطع الغاز والكهرباء</li>
+            <li>تغطية النّار</li>
+            <li>مطفأة الحريق</li>
+            <li>الحماية المدنيّة</li>
+          </ul>
+        </div>
+ 
+        <div style={{
+          background: '#dbeafe',
+          padding: '2rem',
+          borderRadius: '1rem',
+          border: '2px solid #3b82f6',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#1e40af', marginBottom: '1rem', fontWeight: 'bold' }}>🏁 وضع النّهاية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#1e3a8a', lineHeight: 1.6, fontWeight: 'bold', fontWeight: 'bold' }}>
+            وبعد جهد كبير تمكّنّا من السّيطرة على الحريق بفضل سرعة التّدخّل.
+          </p>
+        </div>
+      </div>
+ 
+      <div style={{
+        background: '#fef3c7',
+        padding: '2rem',
+        borderRadius: '1rem',
+        border: '2px dashed #f59e0b',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.8rem', color: '#92400e', lineHeight: 1.6, fontWeight: 'bold', fontWeight: 'bold' }}>
+          📚 <strong>التَّعْلِيمَةُ:</strong> اِقْرَأْ وَضْعَ البِدَايَةِ وَالنِّهَايَةِ ثُمَّ احْرُرْ سِيَاقَ تَحَوُّلٍ مُنَاسِبٍ يَتَخَلَّلُهُ مَقْطَعٌ تَفْسِيرِيٌّ مُسْتَرْشِدًا بِالمَعَانِي المُقْتَرَحَةِ
+        </p>
+      </div>
+    </div>
+  );
+};
+ 
+// 5. لُعْبَةُ خَبِيرِ الإِطْفَاءِ
+const Game1FireExpert = ({ onComplete, addScore, gameState, setGameState }) => {
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [orderedSteps, setOrderedSteps] = useState([]);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gameFinished, setGameFinished] = useState(false);
+ 
+  const correctOrder = [
+    'قطع مصدر الكهرباء والغاز',
+    'إغلاق منافذ انتشار النار',
+    'استعمال مطفأة الحريق',
+    'الاتصال بالحماية المدنية',
+  ];
+ 
+  // استخدام useState للخطوات المخلوطة حتى تبقى ثابتة
+  const [shuffledSteps] = useState(() => {
+    return [...correctOrder].sort(() => Math.random() - 0.5);
+  });
+ 
+  useEffect(() => {
+    if (gameStarted && !gameFinished && timeLeft > 0) {
+      const timer = setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
+      return () => clearTimeout(timer);
+    } else if (timeLeft === 0 && !gameFinished) {
+      setGameFinished(true);
+    }
+  }, [gameStarted, gameFinished, timeLeft]);
+ 
+  const handleDragStart = (item) => {
+    setDraggedItem(item);
+  };
+ 
+  const handleDrop = () => {
+    if (draggedItem && !orderedSteps.includes(draggedItem)) {
+      setOrderedSteps([...orderedSteps, draggedItem]);
+      setDraggedItem(null);
+    }
+  };
+ 
+  const checkOrder = () => {
+    setGameFinished(true);
+    const isCorrect = JSON.stringify(orderedSteps) === JSON.stringify(correctOrder);
+    if (isCorrect) {
+      addScore(50);
+    }
+  };
+ 
+  const startGame = () => {
+    setGameStarted(true);
+    setOrderedSteps([]);
+    setTimeLeft(30);
+    setGameFinished(false);
+  };
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Trophy size={64} color="#f59e0b" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#92400e', marginBottom: '1rem' }}>لُعْبَةُ خَبِيرِ الإِطْفَاءِ 🔥</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          رتّب خطوات مقاومة الحريق بالترتيب الصحيح
+        </p>
+      </div>
+ 
+      {!gameStarted ? (
+        <div style={{ textAlign: 'center' }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)',
+            padding: '2rem',
+            borderRadius: '1rem',
+            marginBottom: '2rem',
+            border: '3px solid #f59e0b',
+          }}>
+            <h3 style={{ fontSize: '1.5rem', color: '#92400e', marginBottom: '1rem' }}>📋 قواعد اللعبة:</h3>
+            <ul style={{ textAlign: 'right', fontSize: '1.6rem', color: '#78350f', lineHeight: 2, fontWeight: 'bold', paddingRight: '2rem' }}>
+              <li>لديك <strong>30 ثانية</strong> لترتيب الخطوات</li>
+              <li>اسحب كل خطوة وضعها في المكان الصحيح</li>
+              <li>الترتيب الصحيح = <strong>50 نقطة</strong></li>
+            </ul>
+          </div>
+          <button
+            onClick={startGame}
+            style={{
+              padding: '1.5rem 3rem',
+              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '1rem',
+              fontSize: '1.3rem',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(245, 158, 11, 0.4)',
+            }}
+          >
+            🎮 ابدأ اللعبة
+          </button>
+        </div>
+      ) : (
+        <>
+          <div style={{
+            background: '#fef3c7',
+            padding: '1rem',
+            borderRadius: '0.75rem',
+            marginBottom: '2rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Clock size={32} color="#92400e" />
+              <span style={{ fontSize: '1.3rem', fontWeight: 'bold', color: timeLeft < 10 ? '#dc2626' : '#92400e' }}>
+                {timeLeft} ثانية
+              </span>
+            </div>
+            <div style={{ fontSize: '1.6rem', color: '#78350f' }}>
+              رتّبت: {orderedSteps.length} / {correctOrder.length}
+            </div>
+          </div>
+ 
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gap: '1rem',
+            marginBottom: '2rem',
+          }}>
+            {shuffledSteps.filter(step => !orderedSteps.includes(step)).map((step, idx) => (
+              <div
+                key={idx}
+                draggable
+                onDragStart={() => handleDragStart(step)}
+                style={{
+                  padding: '1.5rem',
+                  background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+                  border: '2px solid #f59e0b',
+                  borderRadius: '0.75rem',
+                  cursor: 'grab',
+                  fontSize: '1.5rem',
+                  color: '#92400e',
+                  fontWeight: '500',
+                  textAlign: 'center',
+                  transition: 'transform 0.2s ease',
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              >
+                {step}
+              </div>
+            ))}
+          </div>
+ 
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDrop}
+            style={{
+              minHeight: '300px',
+              background: '#f1f5f9',
+              border: '3px dashed #94a3b8',
+              borderRadius: '1rem',
+              padding: '1.5rem',
+              marginBottom: '2rem',
+            }}
+          >
+            <h3 style={{ fontSize: '1.8rem', color: '#475569', marginBottom: '1rem', textAlign: 'center' }}>
+              🎯 الترتيب الصحيح (اسحب الخطوات هنا):
+            </h3>
+            {orderedSteps.map((step, idx) => (
+              <div key={idx} style={{
+                padding: '1.5rem',
+                background: 'white',
+                border: '2px solid #10b981',
+                borderRadius: '0.75rem',
+                marginBottom: '1rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1rem',
+              }}>
+                <div style={{
+                  width: '40px',
+                  height: '40px',
+                  background: '#10b981',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  fontSize: '1.8rem',
+                  fontWeight: 'bold',
+                }}>
+                  {idx + 1}
+                </div>
+                <span style={{ fontSize: '1.6rem', color: '#0f172a' }}>{step}</span>
+              </div>
+            ))}
+          </div>
+ 
+          {orderedSteps.length === correctOrder.length && !gameFinished && (
+            <button
+              onClick={checkOrder}
+              style={{
+                width: '100%',
+                padding: '1.5rem',
+                background: 'linear-gradient(135deg, #10b981, #059669)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '0.75rem',
+                fontSize: '1.8rem',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+              }}
+            >
+              ✅ تحقق من الإجابة
+            </button>
+          )}
+ 
+          {gameFinished && (
+            <div style={{
+              background: JSON.stringify(orderedSteps) === JSON.stringify(correctOrder)
+                ? 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)'
+                : 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
+              padding: '2rem',
+              borderRadius: '1rem',
+              textAlign: 'center',
+            }}>
+              {JSON.stringify(orderedSteps) === JSON.stringify(correctOrder) ? (
+                <>
+                  <CheckCircle size={64} color="#059669" style={{ margin: '0 auto 1rem' }} />
+                  <h3 style={{ fontSize: '2rem', color: '#065f46', marginBottom: '0.5rem' }}>ممتاز! 🎉</h3>
+                  <p style={{ fontSize: '1.8rem', color: '#047857' }}>
+                    رتّبت الخطوات بشكل صحيح! حصلت على <strong>50 نقطة</strong>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3 style={{ fontSize: '1.8rem', color: '#991b1b', marginBottom: '0.5rem' }}>حاول مرة أخرى</h3>
+                  <p style={{ fontSize: '1.6rem', color: '#7f1d1d', marginBottom: '1rem' }}>
+                    الترتيب ليس صحيحًا تمامًا
+                  </p>
+                  <button
+                    onClick={startGame}
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '0.5rem',
+                      fontSize: '1.5rem',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🔄 العب مرة أخرى
+                  </button>
+                </>
+              )}
+              <div style={{
+                background: 'white',
+                padding: '1.5rem',
+                borderRadius: '0.75rem',
+                marginTop: '1.5rem',
+              }}>
+                <p style={{ fontSize: '1.6rem', color: '#0f172a', fontWeight: '500' }}>
+                  💡 <strong>الرّسالة:</strong> التصرّف الصّحيح في حالات الخطر يُنقذ الأرواح
+                </p>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+ 
+// 6. التدريب الثاني - ماذا تعرف؟
+const Training2Stage = ({ onComplete }) => {
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Landmark size={64} color="#7c3aed" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#5b21b6', marginBottom: '1rem' }}>التدريب الثاني: ماذا تعرف عن؟</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b', fontWeight: 'bold' }}>
+          أَنْتِجْ مَقْطَعًا تَفْسِيرِيًّا يُجِيبُ عَنْ سُؤَالِ مَاذَا تَعْرِفُ عَنْ؟
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #7c3aed',
+      }}>
+        <h3 style={{ fontSize: '1.3rem', color: '#5b21b6', marginBottom: '1rem' }}>📝 نصّ الموضوع:</h3>
+        <p style={{ fontSize: '1.6rem', color: '#6b21a8', lineHeight: 1.8 }}>
+          شاركت في رحلة إلى مدينة القيروان فقمت بزيارة جامع عقبة بن نافع. 
+          أكتب نصّا سرديّا تروي فيه أحداث هذه الزّيارة وتضمّنه مقطعا تفسيريّا <strong>يعرّف بهذا الجامع</strong>.
+        </p>
+      </div>
+ 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '1.5rem',
+        marginBottom: '2rem',
+      }}>
+        <div style={{
+          background: '#f0fdf4',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #10b981',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#065f46', marginBottom: '1rem' }}>🌟 وضع البداية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 1.6 }}>
+            وصلنا إلى مدينة القيروان في الصّباح الباكر، وكانت فرحتنا كبيرة بهذه الرّحلة المدرسيّة.
+          </p>
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #f59e0b',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#92400e', marginBottom: '1rem' }}>💡 التفسير (ماذا تعرف؟)</h4>
+          <ul style={{ fontSize: '1.5rem', color: '#78350f', lineHeight: 1.8, fontWeight: 'bold', paddingRight: '1.5rem' }}>
+            <li>القيروان: أوّل مدينة إسلاميّة في شمال إفريقيا</li>
+            <li>الاسم: جامع عقبة بن نافع</li>
+            <li>المكان: القيروان</li>
+            <li>تاريخ البناء: 50 هجري</li>
+            <li>المؤسّس: عقبة بن نافع</li>
+            <li>دوره: مسجد للعبادة وفضاء للتّعليم</li>
+          </ul>
+        </div>
+ 
+        <div style={{
+          background: '#dbeafe',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #3b82f6',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#1e40af', marginBottom: '1rem' }}>🏁 وضع النّهاية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#1e3a8a', lineHeight: 1.6 }}>
+            خرجنا من الجامع وقد امتلأت ذاكرتنا بصور رائعة ومعارف جديدة.
+          </p>
+        </div>
+      </div>
+ 
+      <div style={{
+        background: '#ede9fe',
+        padding: '2rem',
+        borderRadius: '1rem',
+        border: '2px dashed #7c3aed',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.6rem', color: '#5b21b6', lineHeight: 1.6 }}>
+          📚 <strong>التَّعْلِيمَةُ:</strong> اِقْرَأْ وَضْعَ البِدَايَةِ وَالنِّهَايَةِ ثُمَّ احْرُرْ سِيَاقَ تَحَوُّلٍ مُنَاسِبٍ يَتَخَلَّلُهُ مَقْطَعٌ تَفْسِيرِيٌّ مُسْتَرْشِدًا بِالمَعَانِي المُقْتَرَحَةِ
+        </p>
+      </div>
+    </div>
+  );
+};
+ 
+// 7. لُعْبَةُ المُرْشِدِ السِّيَاحِيِّ
+const Game2TourGuide = ({ onComplete, addScore, gameState, setGameState }) => {
+  const [selectedWords, setSelectedWords] = useState([]);
+  const [userSentence, setUserSentence] = useState('');
+  const [timeLeft, setTimeLeft] = useState(20);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gameFinished, setGameFinished] = useState(false);
+ 
+  const helperWords = ['القيروان', '670 م', 'عقبة بن نافع', 'علم ودين'];
+ 
+  useEffect(() => {
+    if (gameStarted && !gameFinished && timeLeft > 0) {
+      const timer = setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
+      return () => clearTimeout(timer);
+    } else if (timeLeft === 0 && !gameFinished) {
+      setGameFinished(true);
+    }
+  }, [gameStarted, gameFinished, timeLeft]);
+ 
+  const startGame = () => {
+    setGameStarted(true);
+    setSelectedWords([]);
+    setUserSentence('');
+    setTimeLeft(20);
+    setGameFinished(false);
+  };
+ 
+  const submitAnswer = () => {
+    setGameFinished(true);
+    if (userSentence.trim().length > 0) {
+      addScore(30);
+    }
+  };
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Trophy size={64} color="#8b5cf6" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#5b21b6', marginBottom: '1rem' }}>لُعْبَةُ المُرْشِدِ السِّيَاحِيِّ 🕌</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          عرّف بجامع عقبة بن نافع في جملة واحدة
+        </p>
+      </div>
+ 
+      {!gameStarted ? (
+        <div style={{ textAlign: 'center' }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)',
+            padding: '2rem',
+            borderRadius: '1rem',
+            marginBottom: '2rem',
+            border: '3px solid #7c3aed',
+          }}>
+            <h3 style={{ fontSize: '1.5rem', color: '#5b21b6', marginBottom: '1rem' }}>📋 قواعد اللعبة:</h3>
+            <ul style={{ textAlign: 'right', fontSize: '1.6rem', color: '#6b21a8', lineHeight: 2, fontWeight: 'bold', paddingRight: '2rem' }}>
+              <li>لديك <strong>20 ثانية</strong> فقط</li>
+              <li>استخدم الكلمات المساعدة المعطاة</li>
+              <li>اكتب جملة تعريفية واحدة كاملة</li>
+              <li>أي إجابة منطقية = <strong>30 نقطة</strong></li>
+            </ul>
+          </div>
+          <button
+            onClick={startGame}
+            style={{
+              padding: '1.5rem 3rem',
+              background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '1rem',
+              fontSize: '1.3rem',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(139, 92, 246, 0.4)',
+            }}
+          >
+            🎮 ابدأ اللعبة
+          </button>
+        </div>
+      ) : (
+        <>
+          <div style={{
+            background: '#ede9fe',
+            padding: '1rem',
+            borderRadius: '0.75rem',
+            marginBottom: '2rem',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}>
+            <Clock size={32} color="#5b21b6" />
+            <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: timeLeft < 10 ? '#dc2626' : '#5b21b6' }}>
+              {timeLeft} ثانية
+            </span>
+          </div>
+ 
+          <div style={{
+            background: '#f8fafc',
+            padding: '1.5rem',
+            borderRadius: '1rem',
+            marginBottom: '2rem',
+          }}>
+            <h3 style={{ fontSize: '1.8rem', color: '#475569', marginBottom: '1rem' }}>
+              💡 الكلمات المساعدة:
+            </h3>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center' }}>
+              {helperWords.map((word, idx) => (
+                <span key={idx} style={{
+                  padding: '0.75rem 1.5rem',
+                  background: 'linear-gradient(135deg, #ddd6fe, #c4b5fd)',
+                  color: '#5b21b6',
+                  borderRadius: '0.5rem',
+                  fontSize: '1.6rem',
+                  fontWeight: 'bold',
+                  border: '2px solid #7c3aed',
+                }}>
+                  {word}
+                </span>
+              ))}
+            </div>
+          </div>
+ 
+          <div style={{ marginBottom: '2rem' }}>
+            <label style={{ display: 'block', fontSize: '1.8rem', color: '#0f172a', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+              ✍️ اكتب جملتك التعريفية:
+            </label>
+            <textarea
+              value={userSentence}
+              onChange={(e) => setUserSentence(e.target.value)}
+              disabled={gameFinished}
+              placeholder="مثال: جامع عقبة بن نافع في القيروان بُني عام 670 م وكان مركزًا للعلم والدين..."
+              style={{
+                width: '100%',
+                minHeight: '120px',
+                padding: '1rem',
+                fontSize: '1.6rem',
+                border: '2px solid #cbd5e1',
+                borderRadius: '0.75rem',
+                fontFamily: 'inherit',
+                resize: 'vertical',
+              }}
+            />
+          </div>
+ 
+          {!gameFinished && userSentence.trim().length > 0 && (
+            <button
+              onClick={submitAnswer}
+              style={{
+                width: '100%',
+                padding: '1.5rem',
+                background: 'linear-gradient(135deg, #10b981, #059669)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '0.75rem',
+                fontSize: '1.8rem',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+              }}
+            >
+              ✅ إرسال الإجابة
+            </button>
+          )}
+ 
+          {gameFinished && (
+            <div style={{
+              background: userSentence.trim().length > 0
+                ? 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)'
+                : 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
+              padding: '2rem',
+              borderRadius: '1rem',
+              textAlign: 'center',
+            }}>
+              {userSentence.trim().length > 0 ? (
+                <>
+                  <CheckCircle size={64} color="#059669" style={{ margin: '0 auto 1rem' }} />
+                  <h3 style={{ fontSize: '2rem', color: '#065f46', marginBottom: '0.5rem' }}>ممتاز! 🎉</h3>
+                  <p style={{ fontSize: '1.8rem', color: '#047857', marginBottom: '1rem' }}>
+                    جملة تعريفية جيدة! حصلت على <strong>30 نقطة</strong>
+                  </p>
+                  <div style={{
+                    background: 'white',
+                    padding: '1.5rem',
+                    borderRadius: '0.75rem',
+                    textAlign: 'right',
+                  }}>
+                    <p style={{ fontSize: '1.6rem', color: '#065f46' }}>
+                      <strong>جملتك:</strong> {userSentence}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3 style={{ fontSize: '1.8rem', color: '#991b1b', marginBottom: '0.5rem' }}>انتهى الوقت!</h3>
+                  <p style={{ fontSize: '1.6rem', color: '#7f1d1d' }}>
+                    حاول مرة أخرى
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+ 
+// 8. التدريب الثالث - لماذا؟
+const Training3Stage = ({ onComplete }) => {
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <MessageCircle size={64} color="#0891b2" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#164e63', marginBottom: '1rem' }}>التَّدْرِيبُ الثَّالِثُ: لِمَاذَا؟</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          تعلّم كيف تفسّر الأسباب في حوار مع الأب
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #0891b2',
+      }}>
+        <h3 style={{ fontSize: '1.3rem', color: '#164e63', marginBottom: '1rem' }}>📝 نصّ الموضوع:</h3>
+        <p style={{ fontSize: '1.6rem', color: '#155e75', lineHeight: 1.8 }}>
+          منعك أبوك من استعمال وسائل التّواصل الاجتماعي فشعرت بالخيبة وأردت أن تفهم سبب موقفه. 
+          أكتب نصّا سرديّا تسرد فيه ما حدث وتطالب فيه من أبيك <strong>تفسيرًا لقراره</strong> ثمّ تقنعه بفوائدها مبيّنا مآل الحوار في النّهاية.
+        </p>
+      </div>
+ 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '1.5rem',
+        marginBottom: '2rem',
+      }}>
+        <div style={{
+          background: '#f0fdf4',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #10b981',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#065f46', marginBottom: '1rem' }}>🌟 وضع البداية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 1.6 }}>
+            في مساء يوم، عدت من المدرسة مسرورًا وطلبت من أبي استعمال أحد تطبيقات التّواصل الاجتماعي.
+          </p>
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #f59e0b',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#92400e', marginBottom: '1rem' }}>💡 المعاني التفسيرية (لماذا؟)</h4>
+          <ul style={{ fontSize: '1.5rem', color: '#78350f', lineHeight: 1.8, fontWeight: 'bold', paddingRight: '1.5rem' }}>
+            <li>الإدمان</li>
+            <li>إضاعة الوقت</li>
+            <li>ضعف التّركيز</li>
+            <li>محتوى غير مناسب</li>
+          </ul>
+        </div>
+ 
+        <div style={{
+          background: '#dbeafe',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #3b82f6',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#1e40af', marginBottom: '1rem' }}>🏁 وضع النّهاية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#1e3a8a', lineHeight: 1.6 }}>
+            وفي النّهاية، ابتسم أبي ووافق على قراري بعد أن اتّفقنا على استعمالها بحذر ومسؤولية.
+          </p>
+        </div>
+      </div>
+ 
+      <div style={{
+        background: '#cffafe',
+        padding: '2rem',
+        borderRadius: '1rem',
+        border: '2px dashed #0891b2',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.6rem', color: '#164e63', lineHeight: 1.6 }}>
+          📚 <strong>التَّعْلِيمَةُ:</strong> اِقْرَأْ وَضْعَ البِدَايَةِ وَالنِّهَايَةِ ثُمَّ احْرُرْ سِيَاقَ تَحَوُّلٍ مُنَاسِبٍ يَتَخَلَّلُهُ مَقْطَعٌ تَفْسِيرِيٌّ مُسْتَرْشِدًا بِالمَعَانِي المُقْتَرَحَةِ
+        </p>
+      </div>
+    </div>
+  );
+};
+ 
+// 9. لُعْبَةُ مُحَقِّقِ العَائِلَةِ
+const Game3FamilyDetective = ({ onComplete, addScore }) => {
+  const [selectedReasons, setSelectedReasons] = useState([]);
+  const [userSentence, setUserSentence] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+ 
+  const reasons = [
+    'الإدمان على التطبيقات',
+    'إضاعة الوقت',
+    'ضعف التركيز في الدراسة',
+    'محتوى غير مناسب',
+  ];
+ 
+  const toggleReason = (reason) => {
+    if (selectedReasons.includes(reason)) {
+      setSelectedReasons(selectedReasons.filter(r => r !== reason));
+    } else if (selectedReasons.length < 2) {
+      setSelectedReasons([...selectedReasons, reason]);
+    }
+  };
+ 
+  const submitAnswer = () => {
+    setSubmitted(true);
+    if (selectedReasons.length === 2 && userSentence.trim().length > 0) {
+      addScore(40);
+    }
+  };
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Trophy size={64} color="#06b6d4" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#164e63', marginBottom: '1rem' }}>لعبة محقّق العائلة 🔍</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          افهم أسباب القرار الأبوي واكتب جملة تفسيرية
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #0891b2',
+      }}>
+        <h3 style={{ fontSize: '1.3rem', color: '#164e63', marginBottom: '1rem' }}>📋 المهمة:</h3>
+        <ol style={{ fontSize: '1.6rem', color: '#155e75', lineHeight: 2, fontWeight: 'bold', paddingRight: '2rem' }}>
+          <li>اختر <strong>سببين</strong> من الأسباب المعروضة</li>
+          <li>كوّن جملة تفسيرية واحدة تجمع السببين</li>
+          <li>الإجابة الصحيحة = <strong>40 نقطة</strong></li>
+        </ol>
+      </div>
+ 
+      <div style={{
+        background: '#f8fafc',
+        padding: '1.5rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+      }}>
+        <h3 style={{ fontSize: '1.8rem', color: '#475569', marginBottom: '1rem' }}>
+          اختر سببين ({selectedReasons.length}/2):
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+          {reasons.map((reason, idx) => (
+            <button
+              key={idx}
+              onClick={() => toggleReason(reason)}
+              disabled={submitted}
+              style={{
+                padding: '1rem',
+                background: selectedReasons.includes(reason)
+                  ? 'linear-gradient(135deg, #0891b2, #0e7490)'
+                  : 'white',
+                color: selectedReasons.includes(reason) ? 'white' : '#475569',
+                border: `2px solid ${selectedReasons.includes(reason) ? '#0891b2' : '#cbd5e1'}`,
+                borderRadius: '0.75rem',
+                cursor: submitted ? 'not-allowed' : 'pointer',
+                fontSize: '1.5rem',
+                fontWeight: selectedReasons.includes(reason) ? 'bold' : 'normal',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              {selectedReasons.includes(reason) ? '✓ ' : ''}{reason}
+            </button>
+          ))}
+        </div>
+      </div>
+ 
+      {selectedReasons.length === 2 && (
+        <div style={{ marginBottom: '2rem' }}>
+          <label style={{ display: 'block', fontSize: '1.8rem', color: '#0f172a', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+            ✍️ اكتب جملتك التفسيرية:
+          </label>
+          <textarea
+            value={userSentence}
+            onChange={(e) => setUserSentence(e.target.value)}
+            disabled={submitted}
+            placeholder="مثال: منع الأب الهاتف خوفًا من الإدمان وضياع الوقت ممّا يؤثّر على الدّراسة."
+            style={{
+              width: '100%',
+              minHeight: '100px',
+              padding: '1rem',
+              fontSize: '1.6rem',
+              border: '2px solid #cbd5e1',
+              borderRadius: '0.75rem',
+              fontFamily: 'inherit',
+              resize: 'vertical',
+            }}
+          />
+        </div>
+      )}
+ 
+      {!submitted && selectedReasons.length === 2 && userSentence.trim().length > 0 && (
+        <button
+          onClick={submitAnswer}
+          style={{
+            width: '100%',
+            padding: '1.5rem',
+            background: 'linear-gradient(135deg, #10b981, #059669)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '0.75rem',
+            fontSize: '1.8rem',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+          }}
+        >
+          ✅ إرسال الإجابة
+        </button>
+      )}
+ 
+      {submitted && (
+        <div style={{
+          background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+          padding: '2rem',
+          borderRadius: '1rem',
+          textAlign: 'center',
+        }}>
+          <CheckCircle size={64} color="#059669" style={{ margin: '0 auto 1rem' }} />
+          <h3 style={{ fontSize: '2rem', color: '#065f46', marginBottom: '0.5rem' }}>ممتاز! 🎉</h3>
+          <p style={{ fontSize: '1.8rem', color: '#047857', marginBottom: '1rem' }}>
+            جملة تفسيرية رائعة! حصلت على <strong>40 نقطة</strong>
+          </p>
+          <div style={{
+            background: 'white',
+            padding: '1.5rem',
+            borderRadius: '0.75rem',
+          }}>
+            <p style={{ fontSize: '1.5rem', color: '#065f46', marginBottom: '1rem' }}>
+              <strong>الأسباب المختارة:</strong>
+            </p>
+            <ul style={{ textAlign: 'right', paddingRight: '2rem', color: '#047857' }}>
+              {selectedReasons.map((r, i) => <li key={i}>{r}</li>)}
+            </ul>
+            <p style={{ fontSize: '1.5rem', color: '#065f46', marginTop: '1rem' }}>
+              <strong>جملتك:</strong> {userSentence}
+            </p>
+          </div>
+          <div style={{
+            background: 'white',
+            padding: '1.5rem',
+            borderRadius: '0.75rem',
+            marginTop: '1rem',
+          }}>
+            <p style={{ fontSize: '1.6rem', color: '#065f46', fontWeight: '500' }}>
+              💡 <strong>الرّسالة:</strong> الحوار داخل العائلة يصنع قرارات أفضل
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+ 
+// 10. التدريب الرابع - الأسباب والنتائج
+const Training4Stage = ({ onComplete }) => {
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Users size={64} color="#db2777" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#9f1239', marginBottom: '1rem' }}>التَّدْرِيبُ الرَّابِعُ: الأَسْبَابُ وَالنَّتَائِجُ</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          تعلّم كيف تربط الأسباب بالنتائج في موضوع العنف الرياضي
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #db2777',
+      }}>
+        <h3 style={{ fontSize: '1.3rem', color: '#9f1239', marginBottom: '1rem' }}>📝 نصّ الموضوع:</h3>
+        <p style={{ fontSize: '1.6rem', color: '#be123c', lineHeight: 1.8 }}>
+          شهدت مباراة في ملعب رياضي بمدينتك توتّرًا كبيرًا، انتهى بشجار عنيف بين بعض الجماهير وقد تابعت المشهد فتأثّرت بما حدث فسألت والدك عن <strong>أسباب العنف في الملاعب ونتائجه</strong>. أكتب نصّا سرديّا تصف فيه ما حدث في الملعب وتضمّنه حوارا مع أبيك تفسّر فيه أسباب العنف في الملاعب ونتائجه.
+        </p>
+      </div>
+ 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '1.5rem',
+        marginBottom: '2rem',
+      }}>
+        <div style={{
+          background: '#f0fdf4',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #10b981',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#065f46', marginBottom: '1rem' }}>🌟 وضع البداية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 1.6 }}>
+            في مساء يوم جميل ذهبت مع صديقي إلى الملعب لمشاهدة مباراة طالما انتظرناها.
+          </p>
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #f59e0b',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#92400e', marginBottom: '1rem' }}>💡 المقطع التفسيري</h4>
+          <div style={{ fontSize: '1.5rem', color: '#78350f', lineHeight: 1.8 }}>
+            <p style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>الأسباب:</p>
+            <ul style={{ paddingRight: '1.5rem', marginBottom: '1rem' }}>
+              <li>التّعصّب</li>
+              <li>الشّتم</li>
+              <li>الاستفزاز</li>
+            </ul>
+            <p style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>النّتائج:</p>
+            <ul style={{ paddingRight: '1.5rem' }}>
+              <li>شجار</li>
+              <li>إصابات</li>
+              <li>تخريب</li>
+            </ul>
+          </div>
+        </div>
+ 
+        <div style={{
+          background: '#dbeafe',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #3b82f6',
+        }}>
+          <h4 style={{ fontSize: '1.8rem', color: '#1e40af', marginBottom: '1rem' }}>🏁 وضع النّهاية</h4>
+          <p style={{ fontSize: '1.5rem', color: '#1e3a8a', lineHeight: 1.6 }}>
+            وفي النّهاية أدركت خطورة العنف الرّياضي وتمنّيت أن تبقى الملاعب فضاء للمتعة والرّوح الرّياضيّة.
+          </p>
+        </div>
+      </div>
+ 
+      <div style={{
+        background: '#fef3c7',
+        padding: '1.5rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+      }}>
+        <h4 style={{ fontSize: '1.8rem', color: '#92400e', marginBottom: '1rem' }}>🔗 أدوات التّفسير المفيدة:</h4>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          {['كما', 'ولماذا', 'فإذا', 'بل', 'و', 'فـ', 'كـ'].map((tool, idx) => (
+            <span key={idx} style={{
+              padding: '0.5rem 1rem',
+              background: 'white',
+              border: '2px solid #f59e0b',
+              borderRadius: '0.5rem',
+              fontSize: '1.5rem',
+              color: '#92400e',
+              fontWeight: 'bold',
+            }}>
+              {tool}
+            </span>
+          ))}
+        </div>
+      </div>
+ 
+      <div style={{
+        background: '#fce7f3',
+        padding: '2rem',
+        borderRadius: '1rem',
+        border: '2px dashed #db2777',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.6rem', color: '#9f1239', lineHeight: 1.6 }}>
+          📚 <strong>التَّعْلِيمَةُ:</strong> أكتب حوارًا مع أبيك يوضّح <strong>أسباب العنف ونتائجه</strong> مستخدمًا أدوات الربط
+        </p>
+      </div>
+    </div>
+  );
+};
+ 
+// 11. لُعْبَةُ مُعَلِّقِ المُبَارَاةِ
+const Game4Commentator = ({ onComplete, addScore }) => {
+  const [studentAnswers, setStudentAnswers] = useState({
+    narration: '',
+    cause: '',
+    result: '',
+  });
+  const [submitted, setSubmitted] = useState(false);
+ 
+  const handleSubmit = () => {
+    setSubmitted(true);
+    const filled = Object.values(studentAnswers).every(v => v.trim().length > 0);
+    if (filled) {
+      addScore(50);
+    }
+  };
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Trophy size={64} color="#ec4899" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#9f1239', marginBottom: '1rem' }}>لعبة معلّق المباراة ⚽</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          ربط السّبب بالنّتيجة في تعليق رياضي
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #db2777',
+      }}>
+        <h3 style={{ fontSize: '1.3rem', color: '#9f1239', marginBottom: '1rem' }}>📋 كيف تلعب:</h3>
+        <p style={{ fontSize: '1.6rem', color: '#be123c', lineHeight: 1.8 }}>
+          أنت <strong>معلّق المباراة</strong>! عليك أن تصف ما حدث بثلاث جمل:
+        </p>
+        <ul style={{ fontSize: '1.5rem', color: '#be123c', lineHeight: 2, fontWeight: 'bold', paddingRight: '2rem', marginTop: '1rem' }}>
+          <li><strong>السّرد:</strong> صِف ما حدث في الملعب</li>
+          <li><strong>السّبب:</strong> لماذا حدث؟</li>
+          <li><strong>النّتيجة:</strong> ماذا حدث بعد ذلك؟</li>
+        </ul>
+      </div>
+ 
+      <div style={{ display: 'grid', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div style={{
+          background: '#f8fafc',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #cbd5e1',
+        }}>
+          <label style={{ display: 'block', fontSize: '1.6rem', color: '#1e40af', marginBottom: '0.75rem', fontWeight: 'bold' }}>
+            1️⃣ السّرد: صِف ما حدث في الملعب في جملة واحدة
+          </label>
+          <input
+            type="text"
+            value={studentAnswers.narration}
+            onChange={(e) => setStudentAnswers({...studentAnswers, narration: e.target.value})}
+            disabled={submitted}
+            placeholder="مثال: حدث شجار بين المشجعين"
+            style={{
+              width: '100%',
+              padding: '1rem',
+              fontSize: '1.5rem',
+              border: '2px solid #cbd5e1',
+              borderRadius: '0.5rem',
+              fontFamily: 'inherit',
+            }}
+          />
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #f59e0b',
+        }}>
+          <label style={{ display: 'block', fontSize: '1.6rem', color: '#92400e', marginBottom: '0.75rem', fontWeight: 'bold' }}>
+            2️⃣ السّبب: لماذا حدث الشّجار؟
+          </label>
+          <input
+            type="text"
+            value={studentAnswers.cause}
+            onChange={(e) => setStudentAnswers({...studentAnswers, cause: e.target.value})}
+            disabled={submitted}
+            placeholder="مثال: حدث الشّجار بسبب التّعصّب"
+            style={{
+              width: '100%',
+              padding: '1rem',
+              fontSize: '1.5rem',
+              border: '2px solid #f59e0b',
+              borderRadius: '0.5rem',
+              fontFamily: 'inherit',
+            }}
+          />
+        </div>
+ 
+        <div style={{
+          background: '#dbeafe',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #3b82f6',
+        }}>
+          <label style={{ display: 'block', fontSize: '1.6rem', color: '#1e40af', marginBottom: '0.75rem', fontWeight: 'bold' }}>
+            3️⃣ النّتيجة: ماذا حدث بعد ذلك؟
+          </label>
+          <input
+            type="text"
+            value={studentAnswers.result}
+            onChange={(e) => setStudentAnswers({...studentAnswers, result: e.target.value})}
+            disabled={submitted}
+            placeholder="مثال: توقّفت المباراة وأصيب بعض الأشخاص"
+            style={{
+              width: '100%',
+              padding: '1rem',
+              fontSize: '1.5rem',
+              border: '2px solid #3b82f6',
+              borderRadius: '0.5rem',
+              fontFamily: 'inherit',
+            }}
+          />
+        </div>
+      </div>
+ 
+      {!submitted && Object.values(studentAnswers).every(v => v.trim().length > 0) && (
+        <button
+          onClick={handleSubmit}
+          style={{
+            width: '100%',
+            padding: '1.5rem',
+            background: 'linear-gradient(135deg, #10b981, #059669)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '0.75rem',
+            fontSize: '1.8rem',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+          }}
+        >
+          ✅ إرسال الإجابة
+        </button>
+      )}
+ 
+      {submitted && (
+        <div style={{
+          background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+          padding: '2rem',
+          borderRadius: '1rem',
+        }}>
+          <CheckCircle size={64} color="#059669" style={{ margin: '0 auto 1rem', display: 'block' }} />
+          <h3 style={{ fontSize: '2rem', color: '#065f46', marginBottom: '1rem', textAlign: 'center' }}>ممتاز! 🎉</h3>
+          <p style={{ fontSize: '1.8rem', color: '#047857', marginBottom: '1.5rem', textAlign: 'center' }}>
+            تعليق رائع! حصلت على <strong>50 نقطة</strong>
+          </p>
+ 
+          <div style={{
+            background: 'white',
+            padding: '1.5rem',
+            borderRadius: '0.75rem',
+            marginBottom: '1rem',
+          }}>
+            <h4 style={{ fontSize: '1.6rem', color: '#065f46', marginBottom: '1rem' }}>🎙️ تعليقك:</h4>
+            <div style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 1.8 }}>
+              <p><strong>السّرد:</strong> {studentAnswers.narration}</p>
+              <p><strong>السّبب:</strong> {studentAnswers.cause}</p>
+              <p><strong>النّتيجة:</strong> {studentAnswers.result}</p>
+            </div>
+          </div>
+ 
+          <div style={{
+            background: 'white',
+            padding: '1.5rem',
+            borderRadius: '0.75rem',
+          }}>
+            <h4 style={{ fontSize: '1.6rem', color: '#065f46', marginBottom: '0.5rem' }}>💡 ماذا قدّمنا؟</h4>
+            <ul style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 1.8, fontWeight: 'bold', paddingRight: '1.5rem' }}>
+              <li><strong>السرد:</strong> لوصف حدث</li>
+              <li><strong>التّفسير:</strong> لشرح أسبابه ونتائجه</li>
+            </ul>
+            <p style={{ fontSize: '1.5rem', color: '#065f46', marginTop: '1rem', fontWeight: '500', textAlign: 'center' }}>
+              ⚽ <strong>الرّسالة:</strong> الرّياضة متعة وأخلاق قبل أن تكون فوزًا وخسارة، التّعصّب يحوّل الفرح إلى عنف
+            </p>
+            <div style={{
+              background: '#fef3c7',
+              padding: '1.5rem',
+              borderRadius: '1rem',
+              marginTop: '2rem',
+              border: '2px solid #f59e0b',
+              textAlign: 'center',
+            }}>
+              <p style={{ fontSize: '2rem', color: '#92400e', fontWeight: 'bold' }}>
+                ❓ <strong>مَاذَا قَدَّمَتْ لَنَا كُلُّ مَجْمُوعَةٍ؟</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+ 
+// 12. الإِدْمَاجُ النِّهَائِيُّ - كورونا
+const IntegrationStage = ({ onComplete, addScore }) => {
+  const [essayText, setEssayText] = useState('');
+  const [checklist, setChecklist] = useState({
+    narration: false,
+    howQuestion: false,
+    whatKnow: false,
+    whyQuestion: false,
+    causesResults: false,
+  });
+  const [submitted, setSubmitted] = useState(false);
+ 
+  const handleChecklistChange = (key) => {
+    setChecklist({...checklist, [key]: !checklist[key]});
+  };
+ 
+  const handleSubmit = () => {
+    setSubmitted(true);
+    const checklistComplete = Object.values(checklist).filter(v => v).length;
+    const points = (checklistComplete * 10) + (essayText.trim().length > 100 ? 50 : 0);
+    addScore(points);
+  };
+ 
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <Star size={64} color="#10b981" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '2.5rem', color: '#065f46', marginBottom: '1rem' }}>الإِدْمَاجُ النِّهَائِيُّ 🏆</h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b' }}>
+          طبّق كل ما تعلمته في نص واحد متكامل
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+        padding: '2rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #10b981',
+      }}>
+        <h3 style={{ fontSize: '1.3rem', color: '#065f46', marginBottom: '1rem' }}>📝 نصّ الموضوع النهائي:</h3>
+        <p style={{ fontSize: '1.6rem', color: '#047857', lineHeight: 1.8 }}>
+          عاش العالم فترة صعبة بسبب انتشار فيروس كورونا (كوفيد-19) حيث تأثّرت حياة النّاس وتغيّرت عاداتهم اليوميّة. 
+          أكتب نصّا سرديّا تصف فيه هذه الفترة وتضمّنه مقاطع تفسيريّة تجيب فيها عن:
+        </p>
+        <ul style={{ fontSize: '1.5rem', color: '#047857', lineHeight: 2, fontWeight: 'bold', paddingRight: '2rem', marginTop: '1rem' }}>
+          <li><strong>كيف</strong> ينتشر فيروس كورونا؟</li>
+          <li><strong>ماذا تعرف</strong> عنه؟</li>
+          <li><strong>لماذا</strong> فرضت الإجراءات الوقائيّة؟</li>
+          <li>ما هي <strong>أسبابه ونتائجه</strong>؟</li>
+        </ul>
+      </div>
+ 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '1.5rem',
+        marginBottom: '2rem',
+      }}>
+        <div style={{
+          background: '#f0fdf4',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #10b981',
+        }}>
+          <h4 style={{ fontSize: '1.6rem', color: '#065f46', marginBottom: '1rem' }}>📖 الأحداث (السرد):</h4>
+          <ul style={{ fontSize: '1.4rem', color: '#047857', lineHeight: 1.8, fontWeight: 'bold', paddingRight: '1.5rem' }}>
+            <li>ظهور الفيروس</li>
+            <li>إغلاق المدارس</li>
+            <li>الحجر الصّحي</li>
+            <li>العودة للحياة</li>
+          </ul>
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          border: '2px solid #f59e0b',
+        }}>
+          <h4 style={{ fontSize: '1.6rem', color: '#92400e', marginBottom: '1rem' }}>💡 التفسيرات:</h4>
+          <ul style={{ fontSize: '1.4rem', color: '#78350f', lineHeight: 1.8, fontWeight: 'bold', paddingRight: '1.5rem' }}>
+            <li>بسبب العدوى السّريعة</li>
+            <li>للحدّ من انتشار المرض</li>
+            <li>حماية السّكان</li>
+          </ul>
+        </div>
+      </div>
+ 
+      <div style={{ marginBottom: '2rem' }}>
+        <label style={{ display: 'block', fontSize: '1.8rem', color: '#0f172a', marginBottom: '1rem', fontWeight: 'bold' }}>
+          ✍️ أنتج نصّك المتكامل:
+        </label>
+        <textarea
+          value={essayText}
+          onChange={(e) => setEssayText(e.target.value)}
+          disabled={submitted}
+          placeholder="ابدأ بكتابة نصك هنا... تذكّر أن تُدرج: السرد + كيف + ماذا تعرف + لماذا + الأسباب والنتائج"
+          style={{
+            width: '100%',
+            minHeight: '300px',
+            padding: '1.5rem',
+            fontSize: '1.6rem',
+            border: '2px solid #cbd5e1',
+            borderRadius: '1rem',
+            fontFamily: 'inherit',
+            lineHeight: 1.8, fontWeight: 'bold',
+            resize: 'vertical',
+          }}
+        />
+        <p style={{ fontSize: '1.3rem', color: '#64748b', marginTop: '0.5rem' }}>
+          عدد الأحرف: {essayText.length}
+        </p>
+      </div>
+ 
+      <div style={{
+        background: '#f1f5f9',
+        padding: '1.5rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+      }}>
+        <h4 style={{ fontSize: '1.6rem', color: '#475569', marginBottom: '1rem' }}>
+          ✅ تحقق من أن نصك يحتوي على:
+        </h4>
+        <div style={{ display: 'grid', gap: '0.75rem' }}>
+          {[
+            { key: 'narration', label: 'جزء سردي (وصف الأحداث)' },
+            { key: 'howQuestion', label: 'إجابة على "كيف ينتشر الفيروس؟"' },
+            { key: 'whatKnow', label: 'إجابة على "ماذا تعرف عن الفيروس؟"' },
+            { key: 'whyQuestion', label: 'إجابة على "لماذا فرضت الإجراءات؟"' },
+            { key: 'causesResults', label: 'الأسباب والنتائج' },
+          ].map(item => (
+            <label key={item.key} style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              padding: '1rem',
+              background: 'white',
+              borderRadius: '0.5rem',
+              cursor: submitted ? 'not-allowed' : 'pointer',
+              border: `2px solid ${checklist[item.key] ? '#10b981' : '#e2e8f0'}`,
+            }}>
+              <input
+                type="checkbox"
+                checked={checklist[item.key]}
+                onChange={() => handleChecklistChange(item.key)}
+                disabled={submitted}
+                style={{ width: '20px', height: '20px', cursor: 'pointer' }}
+              />
+              <span style={{ fontSize: '1.5rem', color: checklist[item.key] ? '#065f46' : '#475569' }}>
+                {item.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+ 
+      {!submitted && essayText.trim().length > 0 && (
+        <button
+          onClick={handleSubmit}
+          style={{
+            width: '100%',
+            padding: '1.5rem',
+            background: 'linear-gradient(135deg, #10b981, #059669)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '0.75rem',
+            fontSize: '1.3rem',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            boxShadow: '0 4px 15px rgba(16, 185, 129, 0.4)',
+          }}
+        >
+          🎯 إنهاء الحصة وتقييم العمل
+        </button>
+      )}
+ 
+      {submitted && (
+        <div style={{
+          background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+          padding: '3rem',
+          borderRadius: '1rem',
+          textAlign: 'center',
+          border: '4px solid #f59e0b',
+        }}>
+          <Trophy size={80} color="#f59e0b" style={{ margin: '0 auto 1.5rem' }} />
+          <h3 style={{ fontSize: '2.5rem', color: '#92400e', marginBottom: '1rem' }}>أَحْسَنْتَ! 🎉</h3>
+          <p style={{ fontSize: '1.3rem', color: '#78350f', marginBottom: '1.5rem' }}>
+            لقد أتممت الحصة بنجاح!
+          </p>
+          <div style={{
+            background: 'white',
+            padding: '2rem',
+            borderRadius: '1rem',
+            marginBottom: '1.5rem',
+          }}>
+            <p style={{ fontSize: '1.8rem', color: '#0f172a', marginBottom: '1rem' }}>
+              <strong>تقييم عملك:</strong>
+            </p>
+            <p style={{ fontSize: '1.5rem', color: '#64748b', lineHeight: 1.8 }}>
+              ✅ العناصر المكتملة: {Object.values(checklist).filter(v => v).length} / 5<br/>
+              ✅ طول النص: {essayText.length} حرف
+            </p>
+          </div>
+          <div style={{
+            background: 'white',
+            padding: '2rem',
+            borderRadius: '1rem',
+          }}>
+            <h4 style={{ fontSize: '1.3rem', color: '#065f46', marginBottom: '1rem' }}>💡 الخاتمة:</h4>
+            <p style={{ fontSize: '1.6rem', color: '#047857', lineHeight: 1.8 }}>
+              الأزمات تعلّمنا أنّ الإنسان قيمة وأنّ <strong>التّضامن والصّحّة أساس الحياة الكريمة</strong>.
+              تعلّمنا اليوم كيف نكتب نصًّا سرديًّا متخللًا بمقاطع تفسيرية نشرح فيها الأحداث ونعلّلها.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+ 
+// 13. النَّمُوذَجُ - Modèle complet
+const ModelStage = ({ onComplete }) => {
+  return (
+    <div style={{
+      background: 'white',
+      borderRadius: '1.5rem',
+      padding: '3rem',
+      boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+    }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <CheckCircle size={80} color="#2563eb" style={{ margin: '0 auto 1rem' }} />
+        <h2 style={{ fontSize: '3.5rem', color: '#1e40af', marginBottom: '1rem', fontWeight: 'bold' }}>
+          النَّمُوذَجُ عَنْ إِنْتَاجِ سِيَاقِ تَحَوُّلٍ يَتَخَلَّلُهُ مَقْطَعٌ تَفْسِيرِيٌّ
+        </h2>
+        <p style={{ fontSize: '1.8rem', color: '#64748b', lineHeight: 1.8, fontWeight: 'bold' }}>
+          بِاسْتِعْمَالِ كُلِّ مَا تَعَلَّمْنَاهُ اليَوْمَ
+        </p>
+      </div>
+ 
+      <div style={{
+        background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
+        padding: '3rem',
+        borderRadius: '1rem',
+        marginBottom: '2rem',
+        border: '3px solid #3b82f6',
+        boxShadow: '0 4px 15px rgba(37, 99, 235, 0.2)',
+      }}>
+        <div style={{
+          background: 'white',
+          padding: '2.5rem',
+          borderRadius: '0.75rem',
+          marginBottom: '1.5rem',
+        }}>
+          <p style={{ fontSize: '1.8rem', color: '#1e3a8a', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify' }}>
+            عَاشَ العَالَمُ فَتْرَةً صَعْبَةً بِسَبَبِ انْتِشَارِ فَيْرُوسِ كُورُونَا، حَيْثُ تَأَثَّرَتْ حَيَاةُ النَّاسِ وَتَغَيَّرَتْ عَادَاتُهُمُ اليَوْمِيَّةُ، فَأُغْلِقَتِ المَدَارِسُ وَفُرِضَتْ إِجْرَاءَاتٌ صِحِّيَّةٌ عَدِيدَةٌ.
+          </p>
+        </div>
+ 
+        <div style={{
+          background: 'white',
+          padding: '2.5rem',
+          borderRadius: '0.75rem',
+          marginBottom: '1.5rem',
+        }}>
+          <p style={{ fontSize: '1.8rem', color: '#1e3a8a', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify' }}>
+            عَادَ الابْنُ إِلَى المَنْزِلِ وَهُوَ مُتَأَثِّرٌ بِمَا يَسْمَعُهُ عَنْ هَذَا الفَيْرُوسِ، فَجَلَسَ مَعَ وَالِدَتِهِ وَسَأَلَهَا:
+          </p>
+        </div>
+ 
+        <div style={{
+          background: '#fef3c7',
+          padding: '2.5rem',
+          borderRadius: '0.75rem',
+          marginBottom: '1.5rem',
+          borderRight: '4px solid #f59e0b',
+        }}>
+          <p style={{ fontSize: '1.8rem', color: '#92400e', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify' }}>
+            <strong style={{ color: '#b45309' }}>الابْنُ:</strong> أُمِّي، أُرِيدُ أَنْ أَفْهَمَ هَذَا المَرَضَ الَّذِي غَيَّرَ حَيَاةَ النَّاسِ، مِنْ أَيْنَ يَأْتِي وَكَيْفَ يُؤَثِّرُ عَلَيْنَا وَلِمَاذَا اتَّخَذَ العَالَمُ كُلَّ هَذِهِ الاحْتِيَاطَاتِ؟
+          </p>
+        </div>
+ 
+        <div style={{
+          background: '#e0f2fe',
+          padding: '2.5rem',
+          borderRadius: '0.75rem',
+          marginBottom: '1.5rem',
+          border: '2px solid #0284c7',
+        }}>
+          <p style={{ fontSize: '1.8rem', color: '#0c4a6e', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify' }}>
+            <strong style={{ color: '#075985' }}>الأُمُّ:</strong> فَيْرُوسُ كُورُونَا هُوَ مَرَضٌ مُعْدٍ يُصِيبُ الجِهَازَ التَّنَفُّسِيَّ، وَيُسَبِّبُ أَعْرَاضًا مِثْلَ الحُمَّى وَالسُّعَالِ وَالتَّعَبِ وَصُعُوبَةِ التَّنَفُّسِ. وَهُوَ يَنْتَقِلُ بِسُرْعَةٍ بَيْنَ النَّاسِ عَبْرَ الرَّذَاذِ المُتَطَايِرِ عِنْدَ السُّعَالِ أَوِ العُطَاسِ أَوِ الكَلَامِ القَرِيبِ، كَمَا يُمْكِنُ أَنْ يَنْتَقِلَ عِنْدَ لَمْسِ الأَسْطُحِ المُلَوَّثَةِ ثُمَّ لَمْسِ الوَجْهِ دُونَ غَسْلِ اليَدَيْنِ. 
+          </p>
+          <p style={{ fontSize: '1.8rem', color: '#0c4a6e', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify', marginTop: '1rem' }}>
+            لِذَلِكَ فُرِضَتِ الإِجْرَاءَاتُ الوِقَائِيَّةُ مِثْلَ ارْتِدَاءِ الكَمَّامَةِ وَغَسْلِ اليَدَيْنِ وَالتَّبَاعُدِ الجِسْدِيِّ وَالحَجْرِ الصِّحِّيِّ لِلْحَدِّ مِنِ انْتِشَارِ العَدْوَى وَحِمَايَةِ الأَرْوَاحِ وَتَقْلِيلِ عَدَدِ الإِصَابَاتِ. 
+          </p>
+          <p style={{ fontSize: '1.8rem', color: '#0c4a6e', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify', marginTop: '1rem' }}>
+            وَتَرْجِعُ أَسْبَابُ انْتِشَارِهِ إِلَى كَثْرَةِ التَّنَقُّلِ وَالسَّفَرِ وَالتَّجَمُّعَاتِ وَعَدَمِ الالْتِزَامِ بِقَوَاعِدِ الوِقَايَةِ فِي البِدَايَةِ، وَقَدْ أَدَّى ذَلِكَ إِلَى نَتَائِجَ خَطِيرَةٍ مِثْلَ تَعَطُّلِ الدِّرَاسَةِ وَالعَمَلِ وَإِغْلَاقِ المَدَارِسِ وَانْتِشَارِ الخَوْفِ وَالقَلَقِ بَيْنَ النَّاسِ.
+          </p>
+        </div>
+ 
+        <div style={{
+          background: 'white',
+          padding: '2.5rem',
+          borderRadius: '0.75rem',
+        }}>
+          <p style={{ fontSize: '1.8rem', color: '#1e3a8a', lineHeight: 2, fontWeight: 'bold', textAlign: 'justify' }}>
+            وَفِي النِّهَايَةِ فَهِمَ الابْنُ أَنَّ هَذَا المَرَضَ يَحْتَاجُ إِلَى وَعْيٍ وَالْتِزَامٍ جَمَاعِيٍّ لِحِمَايَةِ المُجْتَمَعِ مِنَ الأَخْطَارِ.
+          </p>
+        </div>
+      </div>
+ 
+      <div style={{
+        background: '#fef3c7',
+        padding: '2rem',
+        borderRadius: '1rem',
+        border: '2px dashed #f59e0b',
+        textAlign: 'center',
+      }}>
+        <p style={{ fontSize: '1.8rem', color: '#92400e', lineHeight: 1.6, fontWeight: 'bold' }}>
+          ✨ <strong>هَذَا نَمُوذَجٌ مُتَكَامِلٌ يَجْمَعُ بَيْنَ السَّرْدِ وَالتَّفْسِيرِ</strong> ✨
+        </p>
+      </div>
+    </div>
+  );
+};
+ 
+// CSS Animations
+const styles = `
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;600;700;800&display=swap');
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+`;
+ 
+// Inject styles
+const styleSheet = document.createElement("style");
+styleSheet.textContent = styles;
+document.head.appendChild(styleSheet);
+ 
+export default InteractiveLessonApp;
